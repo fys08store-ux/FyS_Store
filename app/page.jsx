@@ -1,5 +1,8 @@
 import CategorySection from './(components)/CategorySection';
 import FiltersBar from './(components)/FiltersBar';
+import HeroSection from './(components)/HeroSection';
+import Navbar from './(components)/Navbar';
+import BenefitsSection from './(components)/BenefitsSection';
 
 export const revalidate = 120;
 
@@ -40,7 +43,7 @@ async function fetchCatalog(searchParams){
       price_cents: p.price_cents, currency: p.currency,
       stock: p.stock, status: p.status,
       images: (p.product_images || []).sort((a,b)=>a.sort_order-b.sort_order).map(img => ({
-        url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${img.file_path}`,
+        url: img.url || `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${img.file_path}`,
         alt: img.alt || p.name,
       })),
     }));
@@ -53,16 +56,15 @@ export default async function Page({ searchParams }){
   const data = await fetchCatalog(searchParams);
   return (
     <>
-      <section className="bg-gray-50">
-        <div className="container py-8">
-          <h1 className="text-2xl sm:text-3xl font-bold">{process.env.NEXT_PUBLIC_SITE_NAME || 'Remate'}</h1>
-          <p className="text-gray-700 mt-1">Encuentra artículos a precios de remate.</p>
-        </div>
-      </section>
+      <Navbar categories={data.categories} />
+      <HeroSection />
+      <BenefitsSection />
       <FiltersBar categories={data.categories} />
-      {data.sections.map((sec) => (
-        <CategorySection key={sec.id} id={sec.id} title={sec.title} products={sec.products} />
-      ))}
+      <div id="productos" className="bg-gray-50">
+        {data.sections.map((sec) => (
+          <CategorySection key={sec.id} id={sec.id} title={sec.title} products={sec.products} />
+        ))}
+      </div>
     </>
   );
 }
